@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Campus Vibes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: #0f0f23; color: #e0e0ff; padding: 20px; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .login-box { background: #1e1e3a; padding: 30px; border-radius: 12px; max-width: 400px; width: 100%; }
+        h1 { text-align: center; color: #ff79c6; margin-bottom: 20px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; background: #2a2a4a; border: 1px solid #444; color: #e0e0ff; border-radius: 6px; }
+        button { background: #ff79c6; color: #0f0f23; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; }
+        .flash { background: #444; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; }
+        .back-link { text-align: center; margin-top: 15px; }
+        .back-link a { color: #8be9fd; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>🎵 Campus Vibes</h1>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="text" name="username" placeholder="Enter your username" required>
+            <button type="submit">Set Username</button>
+        </form>
+        <div class="back-link">
+            <a href="{{ url_for('feed') }}">Back to feed (as Anonymous)</a>
+        </div>
+    </div>
+</body>
+</html>

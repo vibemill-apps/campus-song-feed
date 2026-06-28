@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ post.song }} - Campus Vibes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: #0f0f23; color: #e0e0ff; padding: 20px; }
+        .container { max-width: 700px; margin: 0 auto; }
+        .back-link { margin-bottom: 15px; }
+        .back-link a { color: #8be9fd; text-decoration: none; }
+        .post-detail { background: #1e1e3a; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        .post-detail h2 { color: #50fa7b; margin-bottom: 5px; }
+        .post-detail .meta { font-size: 0.8em; color: #888; margin: 5px 0; }
+        .post-detail .reactions { display: flex; gap: 15px; margin-top: 10px; }
+        .post-detail .reactions a { color: #ff79c6; text-decoration: none; font-size: 1.2em; }
+        .comments-section { background: #1e1e3a; padding: 20px; border-radius: 12px; }
+        .comments-section h3 { color: #f1fa8c; margin-bottom: 15px; }
+        .comment { border-left: 2px solid #444; padding-left: 10px; margin-bottom: 12px; }
+        .comment .meta { font-size: 0.75em; color: #888; }
+        .comment p { margin-top: 3px; }
+        .new-comment { margin-top: 20px; }
+        .new-comment textarea { width: 100%; padding: 8px; background: #2a2a4a; border: 1px solid #444; color: #e0e0ff; border-radius: 6px; resize: vertical; }
+        .new-comment button { background: #ff79c6; color: #0f0f23; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="back-link">
+            <a href="{{ url_for('feed') }}">← Back to feed</a>
+        </div>
+
+        <div class="post-detail">
+            <h2>{{ post.song }} — {{ post.artist }}</h2>
+            <div class="meta">
+                <span>Posted by {{ post.author }} | {{ post.timestamp }}</span>
+                <span> | Mood: {{ post.mood }}</span>
+            </div>
+            <p>{{ post.content }}</p>
+            <div class="reactions">
+                <a href="{{ url_for('react', post_id=post.id, reaction_type='like') }}">👍 {{ reactions['like'] }}</a>
+                <a href="{{ url_for('react', post_id=post.id, reaction_type='heart') }}">❤️ {{ reactions['heart'] }}</a>
+            </div>
+        </div>
+
+        <div class="comments-section">
+            <h3>💬 Comments ({{ comments|length }})</h3>
+            {% for comment in comments %}
+                <div class="comment">
+                    <div class="meta">{{ comment.author }} — {{ comment.timestamp }}</div>
+                    <p>{{ comment.text }}</p>
+                </div>
+            {% else %}
+                <p style="color: #888;">No comments yet. Be the first to reply!</p>
+            {% endfor %}
+
+            <div class="new-comment">
+                <form method="POST" action="{{ url_for('post_detail', post_id=post.id) }}">
+                    <textarea name="comment" placeholder="Add a comment or song recommendation..." rows="2" required></textarea>
+                    <button type="submit">Post Comment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

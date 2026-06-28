@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Vibes - Song Feed</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Courier New', monospace; background: #0f0f23; color: #e0e0ff; padding: 20px; }
+        .container { max-width: 700px; margin: 0 auto; }
+        h1 { text-align: center; color: #ff79c6; margin-bottom: 20px; }
+        .flash { background: #444; padding: 10px; border-radius: 8px; margin-bottom: 15px; text-align: center; }
+        .new-post { background: #1e1e3a; padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+        .new-post input, .new-post textarea { width: 100%; padding: 8px; margin: 5px 0; background: #2a2a4a; border: 1px solid #444; color: #e0e0ff; border-radius: 6px; }
+        .new-post button { background: #ff79c6; color: #0f0f23; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        .post { background: #1e1e3a; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .post h3 { color: #50fa7b; }
+        .post .meta { font-size: 0.8em; color: #888; margin: 5px 0; }
+        .post .reactions { display: flex; gap: 15px; margin-top: 10px; }
+        .post .reactions a { color: #ff79c6; text-decoration: none; font-size: 1.2em; }
+        .post .reactions a:hover { color: #ff92d0; }
+        .post .comments-link { margin-top: 8px; }
+        .post .comments-link a { color: #8be9fd; text-decoration: none; }
+        .auth-bar { text-align: right; margin-bottom: 15px; }
+        .auth-bar a { color: #f1fa8c; text-decoration: none; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Campus Vibes</h1>
+        <div class="auth-bar">
+            {% if session.username %}
+                <span>Logged in as <strong>{{ session.username }}</strong></span>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login / Set Username</a>
+            {% endif %}
+        </div>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash">
+                    {% for message in messages %}
+                        <p>{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="new-post">
+            <form method="POST" action="/">
+                <input type="text" name="song" placeholder="Song title" required>
+                <input type="text" name="artist" placeholder="Artist" required>
+                <input type="text" name="mood" placeholder="Mood (studying, working out, etc.)">
+                <textarea name="content" placeholder="Why this song?" rows="2"></textarea>
+                <button type="submit">Post Song</button>
+            </form>
+        </div>
+
+        {% for post in posts %}
+            <div class="post">
+                <h3>{{ post.song }} — {{ post.artist }}</h3>
+                <div class="meta">
+                    <span>Posted by {{ post.author }} | {{ post.timestamp }}</span>
+                    <span> | Mood: {{ post.mood }}</span>
+                </div>
+                <p>{{ post.content }}</p>
+                <div class="reactions">
+                    <a href="{{ url_for('react', post_id=post.id, reaction_type='like') }}">👍 {{ reactions[post.id]['like'] }}</a>
+                    <a href="{{ url_for('react', post_id=post.id, reaction_type='heart') }}">❤️ {{ reactions[post.id]['heart'] }}</a>
+                </div>
+                <div class="comments-link">
+                    <a href="{{ url_for('post_detail', post_id=post.id) }}">💬 {{ comments_count[post.id] }} comments</a>
+                </div>
+            </div>
+        {% else %}
+            <p style="text-align: center; color: #888;">No songs yet. Be the first to share your vibe!</p>
+        {% endfor %}
+    </div>
+</body>
+</html>
+<!-- not sure why -->
